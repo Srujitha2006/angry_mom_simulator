@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ANGRY MOM SIMULATOR</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="gameCanvas" aria-label="Angry Mom Simulator Game Canvas"></canvas>
+
+    <!-- Screen Edge Red Panic Vignette -->
+    <div id="anger-vignette" class="hidden"></div>
+
+    <!-- Top Permanent HUD -->
+    <header id="hud-top" class="hidden">
+      <div class="hud-meter-group">
+        <!-- MOM'S ANGER METER -->
+        <div class="meter-card anger-card" id="anger-card">
+          <div class="meter-header">
+            <span class="meter-icon" id="mom-mood-icon">🙂</span>
+            <span class="meter-label">MOM'S ANGER</span>
+            <span class="meter-value" id="anger-value">10%</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill anger-fill" id="anger-fill" style="width: 10%"></div>
+            <div class="meter-ticks">
+              <span style="left: 25%" title="Chase Mode"></span>
+              <span style="left: 50%" title="Broom Mode"></span>
+              <span style="left: 75%" title="Furious Mode"></span>
+            </div>
+          </div>
+          <div class="meter-sub" id="mom-state-badge">CALM</div>
+        </div>
+
+        <!-- Center Status Pill -->
+        <div class="hud-center-pill">
+          <div class="hud-time-score">
+            <span id="hud-timer">00:00</span>
+            <span class="sep">•</span>
+            <span id="hud-score">0 PTS</span>
+          </div>
+          <div class="hud-mode-tag" id="hud-mode-tag">ENDLESS</div>
+          <div class="hud-room-tag" id="hud-room-tag">Living Room</div>
+        </div>
+
+        <!-- SON'S FUN METER -->
+        <div class="meter-card fun-card" id="fun-card">
+          <div class="meter-header">
+            <span class="meter-icon" id="son-mood-icon">😄</span>
+            <span class="meter-label">SON'S FUN</span>
+            <span class="meter-value" id="fun-value">65%</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill fun-fill" id="fun-fill" style="width: 65%"></div>
+          </div>
+          <div class="meter-sub" id="son-state-badge">CHILLING</div>
+        </div>
+      </div>
+
+      <!-- Right Utility Buttons -->
+      <div class="hud-actions">
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- Current Task & Event Banners -->
+    <div id="hud-task-bar" class="hidden">
+      <div class="task-card" id="task-card">
+        <div class="task-badge">CURRENT CHORE</div>
+        <div class="task-title" id="task-title">Wash dirty dishes</div>
+        <div class="task-progress-row">
+          <span id="task-hint">Kitchen → Grab plates, scrub at sink</span>
+          <span class="task-count" id="task-count">0/1</span>
+        </div>
+        <div class="task-bar-track">
+          <div class="task-bar-fill" id="task-bar-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="event-toast hidden" id="event-toast">
+        <span class="event-icon" id="event-icon">⚡</span>
+        <span class="event-text" id="event-text">Event!</span>
+      </div>
+    </div>
+
+    <!-- Bottom Stamina + Compact Action Controls -->
+    <div id="hud-bottom" class="hidden">
+      <!-- Touch / On-screen D-Pad -->
+      <div class="dpad" id="dpad" aria-label="Movement Controls">
+        <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+        <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+        <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+        <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+      </div>
+
+      <!-- Center Carrying / Prompt Strip -->
+      <div class="center-controls-info">
+        <div class="carry-pill hidden" id="carry-pill">Holding: <strong id="carry-name">Nothing</strong></div>
+        <div class="stamina-pill">
+          <span>RUN</span>
+          <div class="stamina-track"><div class="stamina-fill" id="stamina-fill"></div></div>
+        </div>
+        <div class="quick-stats-pill">
+          <span title="Tasks Done">🧹 <strong id="stat-tasks">0</strong></span>
+          <span title="Fun Activities">🎮 <strong id="stat-fun-acts">0</strong></span>
+          <span title="Times Caught">🩴 <strong id="stat-caught">0</strong></span>
+        </div>
+      </div>
+
+      <!-- On-Screen Action Buttons -->
+      <div class="action-buttons">
+        <button id="btn-interact" class="action-btn btn-e" title="Interact (E)">
+          <span class="btn-key">E</span>
+          <span class="btn-label" id="lbl-interact">USE</span>
+        </button>
+        <button id="btn-action" class="action-btn btn-space" title="Action / Dance / Kick (Space)">
+          <span class="btn-key">SPC</span>
+          <span class="btn-label" id="lbl-action">ACTION</span>
+        </button>
+        <button id="btn-run" class="action-btn btn-shift" title="Hold Shift to Run">
+          <span class="btn-key">SHF</span>
+          <span class="btn-label">RUN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU OVERLAY (Live animated house runs behind it!) -->
+    <section id="menu-overlay" class="overlay">
+      <div class="menu-card">
+        <div class="title-sticker">COMEDY HOUSEHOLD CHASE</div>
+        <h1 class="game-title">
+          <span class="title-angry">ANGRY MOM</span>
+          <span class="title-sim">SIMULATOR</span>
+        </h1>
+        <p class="menu-tagline">Watch TV, eat biscuits, kick the ball… and run for your life when Mom grabs the slipper!</p>
+
+        <div class="mode-selector">
+          <button class="mode-btn active" data-mode="endless" id="mode-endless">
+            <strong>Endless Chaos</strong>
+            <small>Survive as long as you can</small>
+          </button>
+          <button class="mode-btn" data-mode="challenge" id="mode-challenge">
+            <strong>3-Min Challenge</strong>
+            <small>Beat the clock with max score</small>
+          </button>
+        </div>
+
+        <div class="menu-btns">
+          <button id="btn-play" class="big-btn btn-primary">▶ PLAY NOW</button>
+          <button id="btn-howto" class="big-btn btn-secondary">❓ HOW TO PLAY</button>
+        </div>
+
+        <div class="menu-footer-row">
+          <div class="high-score-badge">🏆 Best Score: <strong id="menu-best-score">0</strong></div>
+          <div class="high-score-badge">⏱ Longest: <strong id="menu-best-time">00:00</strong></div>
+          <button id="btn-menu-sound" class="mini-sound-btn">🔊 Sound ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL -->
+    <section id="howto-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <h2>How to Survive Mom</h2>
+        <div class="howto-grid">
+          <div class="howto-box">
+            <h3>🎯 The Goal</h3>
+            <p>Keep <strong>Mom's Anger LOW</strong> (red meter) and <strong>Son's Fun HIGH</strong> (green meter)!</p>
+            <p>At <strong>25% anger</strong>, Mom grabs her slipper and <strong>CHASES YOU</strong>. At <strong>50%+</strong> she brings out the broom! At <strong>100%</strong>… Game Over!</p>
+          </div>
+          <div class="howto-box">
+            <h3>🕹️ Controls</h3>
+            <ul class="key-list">
+              <li><kbd>W A S D</kbd> / <kbd>Arrows</kbd> — Walk around the 5 rooms</li>
+              <li><kbd>Shift</kbd> — Sprint away from Mom!</li>
+              <li><kbd>E</kbd> — Interact, pick up, drop, clean, hide, toggle TV</li>
+              <li><kbd>Space</kbd> — Kick ball, dance, scrub, or apologize</li>
+              <li><kbd>Esc</kbd> — Pause • <kbd>M</kbd> — Mute sound</li>
+            </ul>
+          </div>
+          <div class="howto-box">
+            <h3>🏠 5 Interactive Rooms</h3>
+            <p><strong>Living Room:</strong> TV/Sofa, Vase, Books, Toys.<br>
+               <strong>Kitchen:</strong> Fridge Snacks, Dishes, Sink, Garbage.<br>
+               <strong>Bedroom:</strong> Gaming PC, Bed, Wardrobe (Hide!).<br>
+               <strong>Bathroom:</strong> Spill cleaning, Shower Curtain (Hide!).<br>
+               <strong>Garden:</strong> Plants, Watering Can, Ball, Dance Mat, Bush (Hide!).</p>
+          </div>
+          <div class="howto-box">
+            <h3>💡 Funny Pro Tips</h3>
+            <p>Turn off the TV before Mom sees it! Watch out for Mom's phone calls and grocery errands — they're free party time. Hide in the wardrobe, shower curtain, or garden bush to break chase!</p>
+          </div>
+        </div>
+        <button id="btn-howto-close" class="big-btn btn-primary">GOT IT!</button>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="pause-overlay" class="overlay hidden">
+      <div class="modal-card small-modal">
+        <h2>⏸ Paused</h2>
+        <p class="pause-sub">Mom is frozen mid-yell. Catch your breath!</p>
+        <div class="stack-btns">
+          <button id="btn-resume" class="big-btn btn-primary">▶ RESUME</button>
+          <button id="btn-restart-pause" class="big-btn btn-secondary">🔄 RESTART</button>
+          <button id="btn-menu-pause" class="big-btn btn-ghost">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER / VICTORY SUMMARY OVERLAY -->
+    <section id="gameover-overlay" class="overlay hidden">
+      <div class="modal-card gameover-card">
+        <div class="go-banner" id="go-banner">🩴 GROUNDED!</div>
+        <h2 id="go-title">Mom Finally Caught You!</h2>
+        <p id="go-quote">"No TV, no biscuits, no games — straight to your room!"</p>
+        <div class="go-illustration" id="go-illustration">😠🧹  💨  😭</div>
+
+        <div class="summary-grid">
+          <div class="summary-stat">
+            <span>Final Score</span>
+            <strong id="sum-score">0</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Time Survived</span>
+            <strong id="sum-time">00:00</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Chores Done</span>
+            <strong id="sum-tasks">0</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Fun Activities</span>
+            <strong id="sum-fun-acts">0</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Times Caught</span>
+            <strong id="sum-caught">0</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Escapes</span>
+            <strong id="sum-escapes">0</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Highest Fun</span>
+            <strong id="sum-max-fun">0%</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Lowest Anger</span>
+            <strong id="sum-min-anger">0%</strong>
+          </div>
+        </div>
+
+        <div class="new-record-pill hidden" id="new-record-pill">🌟 NEW HIGH SCORE!</div>
+
+        <div class="stack-btns row-btns">
+          <button id="btn-play-again" class="big-btn btn-primary">🔄 PLAY AGAIN</button>
+          <button id="btn-gameover-menu" class="big-btn btn-secondary">🏠 MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Ordered classic scripts (works directly from file:// AND http:// with zero CORS errors!) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
